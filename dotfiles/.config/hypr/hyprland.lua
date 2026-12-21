@@ -437,3 +437,16 @@ hl.window_rule({
     match = { class = "wechat" },
     pseudo = true,
 })
+
+-- Thunar 的文件操作进度、重命名等对话框默认浮动；
+-- 主窗口标题以 " - Thunar" 结尾，不会被匹配。
+hl.window_rule({
+    name  = "thunar-dialogs-float",
+    match = {
+        class = "^thunar$",
+        title = "^(File Operation Progress|文件操作进度|Bulk Rename - Rename Multiple Files|批量重命名-重命名多个文件|Rename Multiple Files|重命名多个文件|Confirm to replace files|确认替换文件|Open With|打开方式|Select by Pattern|按类型选择|Empty Trash|清空回收站|Create New File|创建新文件|Create New Folder|创建新文件夹|New File|新建文件|New Folder|新建文件夹|Thunar Preferences|Thunar 首选项|.*Properties$|.*属性$|Rename .*|重命名 .*)$",
+    },
+    float  = true,
+    center = true,
+})
+
