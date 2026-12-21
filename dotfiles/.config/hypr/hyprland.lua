@@ -59,7 +59,7 @@ hl.config({
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "nautilus"
+local fileManager = "thunar"
 local menu        = "hyprlauncher"
 
 
