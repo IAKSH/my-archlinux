@@ -26,7 +26,7 @@ hl.monitor({
     output = "eDP-1",
     mode = "2560x1440@165",
     position = "auto",
-    scale = "1.6",
+    scale = "1.5",
     icc = "/home/lain/misc/color-management/CSO1507_B025AA4F71BD.icm",
 })
 
@@ -42,6 +42,11 @@ hl.workspace_rule({ workspace = "2", monitor="eDP-1" })
 
 -- unscale XWayland
 hl.config({
+  debug = {
+    -- 强制允许非整数逻辑分辨率
+    -- (允许2560x1440使用1.5倍缩放)
+    disable_scale_checks = 1,
+  },
   xwayland = {
     force_zero_scaling = true
   }
@@ -310,7 +315,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
--- hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session")) -- 锁屏
 hl.bind(mainMod .. " + Delete", hl.dsp.exec_cmd("systemctl suspend-then-hibernate")) -- 睡眠
 hl.bind(mainMod .. " + SHIFT + Delete", hl.dsp.exec_cmd("systemctl hibernate")) -- 休眠
@@ -322,11 +327,11 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 -- Scrolling layout controls (https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/)
 --hl.bind(mainMod .. " + period",       hl.dsp.layout("move +col"))            -- 向右滚动一个窗口列
 --hl.bind(mainMod .. " + comma",        hl.dsp.layout("move -col"))            -- 向左滚动一个窗口列
-hl.bind(mainMod .. " + SHIFT + right", hl.dsp.layout("colresize +conf"))    -- 增大当前列宽
-hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.layout("colresize -conf"))    -- 减小当前列宽
+hl.bind(mainMod .. " + CONTROL + right", hl.dsp.layout("colresize +conf"))    -- 增大当前列宽
+hl.bind(mainMod .. " + CONTROL + left",  hl.dsp.layout("colresize -conf"))    -- 减小当前列宽
 --hl.bind(mainMod .. " + F",            hl.dsp.layout("fit_into_view"))        -- 将当前列滚入视野
-hl.bind(mainMod .. " + CONTROL + right",    hl.dsp.layout("swapcol r"))            -- 当前列向右交换
-hl.bind(mainMod .. " + CONTROL + left",    hl.dsp.layout("swapcol l"))            -- 当前列向左交换
+hl.bind(mainMod .. " + SHIFT + right",    hl.dsp.layout("swapcol r"))            -- 当前列向右交换
+hl.bind(mainMod .. " + SHIFT + left",    hl.dsp.layout("swapcol l"))            -- 当前列向左交换
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -428,3 +433,7 @@ hl.window_rule({
     float = true
 })
 
+hl.window_rule({
+    match = { class = "wechat" },
+    pseudo = true,
+})
