@@ -5,6 +5,7 @@
     "exec-if": "ls /sys/class/power_supply 2>/dev/null | grep -q '^BAT'",
     "return-type": "json",
     "interval": 60,
+    "signal": 9,
   },
   //屏幕亮度（仅笔记本存在背光设备时显示，台式机自动隐藏）
   "custom/backlight": {
@@ -19,7 +20,7 @@
   },
   //电源模式（性能 / 均衡 / 省电，点击循环切换）
   "power-profiles-daemon": {
-    "format": "{icon}",
+    "format": "<span rise='-1.2pt'>{icon}</span>",
     "tooltip-format": "电源模式：{profile}\n驱动：{driver}\n---\n左键：切换模式",
     "format-icons": {
       "default": "󱐋",
@@ -29,11 +30,10 @@
     },
   },
   //时钟与日期
-  "clock": {
-    "interval": 60,
-    "format": "{:%A %m/%d  %H:%M}",
-    "tooltip-format": "{:%Y/%m/%d %A}\n---\n左键：打开时钟\n右键：打开日历",
-    "max-length": 25,
+  "custom/clock": {
+    "exec": "~/.config/waybar/scripts/clock.sh",
+    "return-type": "json",
+    "interval": 10,
     "on-click": "gnome-clocks",
     "on-click-right": "gnome-calendar",
   },
@@ -44,14 +44,14 @@
   },
   //系统托盘
   "tray": {
-    "icon-size": 22,
+    "icon-size": 24,
     "spacing": 7,
   },
-  //正在播放（Now Playing）
+  //正在播放（Now Playing）：仅显示状态图标，不显示标题
   "mpris": {
     "interval": 2,
-    "format": "{player_icon} {dynamic}",
-    "format-paused": "{status_icon} {dynamic}",
+    "format": "<span rise='-1.2pt'>{player_icon}</span>",
+    "format-paused": "<span rise='-1.2pt'>{status_icon}</span>",
     "player-icons": {
       "default": "",
       "firefox": "",
@@ -84,6 +84,7 @@
     "signal": 9,
     "format": "{}",
     "on-click": "~/.config/waybar/scripts/notifications-center.sh",
+    "on-click-right": "~/.config/waybar/scripts/clear-notifications.sh",
   },
   //当前窗口（任务视图）
   "hyprland/window": {
@@ -97,9 +98,9 @@
   },
   //网络
   "network": {
-    "format-disconnected": "{icon}",
-    "format-wifi": "{icon}",
-    "format-ethernet": "{icon}",
+    "format-disconnected": "<span rise='-1.2pt'>{icon}</span>",
+    "format-wifi": "<span rise='-1.2pt'>{icon}</span>",
+    "format-ethernet": "<span rise='-1.2pt'>{icon}</span>",
     "format-icons": {
       "disconnected": "󰤮",
       "wifi": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
@@ -112,11 +113,11 @@
     "on-click-right": "nm-connection-editor",
   },
   "bluetooth": {
-    "format-disabled": "󰂲",
+    "format-disabled": "<span rise='-1.2pt'>󰂲</span>",
     "tooltip-format-disabled": "右键：启用蓝牙",
-    "format": "󰂯",
+    "format": "<span rise='-1.2pt'>󰂯</span>",
     "tooltip-format-on": "左键：打开面板\n右键：禁用蓝牙",
-    "format-connected": "󰂱",
+    "format-connected": "<span rise='-1.2pt'>󰂱</span>",
     "tooltip-format-connected": "󰂱 {device_alias}\n---\n左键：打开面板",
     "on-click-right": "~/.config/waybar/scripts/toggle-bluetooth.sh",
     "on-click": "kitty --class bluetui -e bluetui",
@@ -129,18 +130,57 @@
     },
     "modules": ["network", "bluetooth"],
   },
-  //系统：通知/背光/电池/电源模式折叠进抽屉，悬浮横向展开
-  "group/status": {
+  //硬件信息折叠占位符（默认展开，点击收起/展开）
+  "custom/hardware": {
+    "format": "<span rise='-1.2pt'>󰘚</span>",
+    "tooltip": false,
+    "on-click": "~/.config/waybar/scripts/toggle-hardware-pin.sh",
+  },
+  //CPU：使用率 / 频率 / 温度
+  "custom/hardware-cpu": {
+    "exec": "~/.config/waybar/scripts/hardware.py cpu",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 9,
+  },
+  //GPU：使用率 / 频率 / 温度
+  "custom/hardware-gpu": {
+    "exec": "~/.config/waybar/scripts/hardware.py gpu",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 9,
+  },
+  //显存：使用量 / 频率
+  "custom/hardware-vram": {
+    "exec": "~/.config/waybar/scripts/hardware.py vram",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 9,
+  },
+  //内存：使用量 / 占用率
+  "custom/hardware-ram": {
+    "exec": "~/.config/waybar/scripts/hardware.py ram",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 9,
+  },
+  //硬件信息：默认展开，图标在内容右侧；点击图标收起/展开，收起后悬停临时展开
+  "group/hardware": {
     "orientation": "inherit",
-    "drawer": {
-      "transition-left-to-right": false,
-    },
-    "modules": ["custom/notifications", "custom/backlight", "custom/battery", "power-profiles-daemon"],
+    "modules": [
+      "custom/hardware-cpu",
+      "custom/hardware-gpu",
+      "custom/hardware-vram",
+      "custom/hardware-ram",
+      "custom/backlight",
+      "custom/battery",
+      "custom/hardware",
+    ],
   },
   //声音：折叠进 group/audio 抽屉，悬浮展示音量滑条（不含麦克风音量）
   "pulseaudio": {
     "tooltip-format": "左键：静音\n中键：打开面板",
-    "format": "{icon}",
+    "format": "<span rise='-1.2pt'>{icon}</span>",
     "format-icons": {
       "headphone": "",
       "headset": "",
@@ -168,7 +208,7 @@
   },
   //应用图标占位符（折叠托盘时显示，悬浮展开显示真实应用图标）
   "custom/apps": {
-    "format": "󰁍",
+    "format": "<span rise='-1.2pt'>󰁍</span>",
     "tooltip": false,
   },
   //托盘应用图标：折叠为占位符，悬浮横向展开

@@ -8,13 +8,15 @@ max=$(cat "$dir/max_brightness" 2>/dev/null || echo 1)
 [ "$max" -le 0 ] && max=1
 
 pct=$(( cur * 100 / max ))
-if [ "$pct" -le 33 ]; then
-    icon="󰃞"
-elif [ "$pct" -le 66 ]; then
-    icon="󰃟"
+[ "$pct" -lt 0 ] && pct=0
+[ "$pct" -gt 100 ] && pct=100
+
+state="/tmp/waybar-hardware-collapsed-$(id -u)"
+if [ -e "$state" ]; then
+    cls='["screen", "collapsed"]'
 else
-    icon="󰃠"
+    cls='["screen"]'
 fi
 
-printf '{"text":"%s %s%%","class":"screen","tooltip":"屏幕亮度 %s%%"}\n' \
-    "$icon" "$pct" "$pct"
+printf '{"text":"%s%%","class":%s,"tooltip":"屏幕亮度 %s%%"}\n' \
+    "$pct" "$cls" "$pct"

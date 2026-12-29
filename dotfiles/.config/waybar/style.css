@@ -39,12 +39,17 @@ tooltip label {
 #network,
 #bluetooth,
 #pulseaudio,
-#clock,
+#custom-clock,
 #custom-notifications,
 #custom-battery,
 #custom-backlight,
 #mpris,
 #custom-media,
+#custom-hardware,
+#custom-hardware-cpu,
+#custom-hardware-gpu,
+#custom-hardware-vram,
+#custom-hardware-ram,
 #power-profiles-daemon {
     background: transparent;
     color: @on_surface;
@@ -59,12 +64,17 @@ tooltip label {
 #network:hover,
 #bluetooth:hover,
 #pulseaudio:hover,
-#clock:hover,
+#custom-clock:hover,
 #custom-notifications:hover,
 #custom-battery:hover,
 #custom-backlight:hover,
 #mpris:hover,
 #custom-media:hover,
+#custom-hardware:hover,
+#custom-hardware-cpu:hover,
+#custom-hardware-gpu:hover,
+#custom-hardware-vram:hover,
+#custom-hardware-ram:hover,
 #power-profiles-daemon:hover {
     background: rgba(255, 255, 255, 0.10);
     border-radius: 6px;
@@ -81,8 +91,8 @@ tooltip label {
 #workspaces button {
     background: transparent;
     color: @on_surface_variant;
-    padding: 0px 6px;
-    margin: 0px 1px;
+    padding: 0px 3px;
+    margin: 0px 4px;
     border: none;
     border-bottom: 2px solid transparent;
     min-height: 0px;
@@ -118,25 +128,31 @@ window#waybar.empty #window {
     background: transparent;
 }
 
-/* 通知指示器 */
+/* 通知指示器：无通知白色，有通知亮黄色 */
 #custom-notifications {
-    font-size: 1.05em;
+    font-size: 1.3em;
     padding: 0px 7px;
+    margin-left: -5px;
+    color: #ffffff;
 }
 
 #custom-notifications.has-notifications {
-    color: @primary;
+    color: #ffd60a;
 }
 
 /* 正在播放 */
-#mpris,
-#custom-media {
+#mpris {
     padding: 0px 9px;
-    font-size: 0.95em;
+    font-size: 1.35em;
 }
 
 #mpris label {
-    font-size: 0.9em;
+    font-size: 1.0em;
+}
+
+#custom-media {
+    padding: 0px 9px;
+    font-size: 0.95em;
 }
 
 /* 系统托盘和状态项 */
@@ -145,34 +161,28 @@ window#waybar.empty #window {
 }
 
 #network {
-    font-size: 1.4em;
+    font-size: 1.55em;
     padding: 0px 4px;
 }
 
 #bluetooth {
-    font-size: 1.13em;
+    font-size: 1.35em;
     padding: 0px 4px;
 }
 
 #pulseaudio {
-    font-size: 1.0em;
+    font-size: 1.3em;
     padding: 0px 8px;
 }
 
 #power-profiles-daemon {
-    font-size: 1.0em;
+    font-size: 1.3em;
     padding: 0px 6px;
 }
 
-#custom-battery,
-#custom-backlight {
+#custom-clock {
     font-size: 1.04em;
     padding: 0px 6px;
-}
-
-#clock {
-    font-size: 1.04em;
-    padding: 0px 10px;
 }
 
 #custom-battery.critical:not(.charging) {
@@ -193,7 +203,7 @@ window#waybar.empty #window {
 /* ========== 分组抽屉（Win11 风格横向折叠） ========== */
 /* 组内容器透明，仅保留内部模块各自的悬浮高亮 */
 #group-network,
-#group-status,
+box#hardware,
 #group-audio,
 #group-apps {
     background: transparent;
@@ -203,15 +213,10 @@ window#waybar.empty #window {
 
 /* 抽屉内子模块统一透明背景（悬浮时仍各自高亮） */
 #group-network.drawer-child,
-#group-status.drawer-child,
 #group-audio.drawer-child,
 #group-apps.drawer-child,
 #group-network #network,
 #group-network #bluetooth,
-#group-status #custom-notifications,
-#group-status #custom-backlight,
-#group-status #custom-battery,
-#group-status #power-profiles-daemon,
 #group-audio #pulseaudio,
 #group-audio #pulseaudio-slider,
 #group-apps #tray,
@@ -221,9 +226,76 @@ window#waybar.empty #window {
 
 /* 托盘应用图标折叠占位符（网格/应用图标） */
 #custom-apps {
-    font-size: 1.15em;
+    font-size: 1.4em;
     padding: 0px 4px;
     color: @on_surface_variant;
+}
+
+/* 硬件 + 系统状态区：默认展开；点击图标收起，收起后悬停临时展开 */
+#custom-hardware {
+    font-size: 1.4em;
+    padding: 0px 4px;
+    margin-left: 8px;
+    color: @on_surface_variant;
+}
+
+#custom-hardware-cpu,
+#custom-hardware-gpu,
+#custom-hardware-vram,
+#custom-hardware-ram,
+#custom-backlight,
+#custom-battery {
+    font-size: 0.92em;
+    padding: 0px 6px;
+    opacity: 1;
+}
+
+#custom-hardware-cpu.collapsed,
+#custom-hardware-gpu.collapsed,
+#custom-hardware-vram.collapsed,
+#custom-hardware-ram.collapsed,
+#custom-backlight.collapsed,
+#custom-battery.collapsed {
+    font-size: 0px;
+    min-width: 0px;
+    padding: 0px;
+    margin: 0px;
+    opacity: 0;
+}
+
+box#hardware:hover #custom-hardware-cpu,
+box#hardware:hover #custom-hardware-gpu,
+box#hardware:hover #custom-hardware-vram,
+box#hardware:hover #custom-hardware-ram,
+box#hardware:hover #custom-backlight,
+box#hardware:hover #custom-battery {
+    font-size: 0.92em;
+    padding: 0px 6px;
+    opacity: 1;
+}
+
+#custom-hardware-cpu {
+    color: @primary;
+}
+
+#custom-hardware-gpu {
+    color: #a6e3a1;
+}
+
+#custom-hardware-vram {
+    color: #f9e2af;
+}
+
+#custom-hardware-ram {
+    color: @tertiary;
+}
+
+#custom-backlight {
+    color: #94e2d5;
+}
+
+#custom-battery {
+    color: #fab387;
 }
 
 /* 音量滑条（抽屉内） */
