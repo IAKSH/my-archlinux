@@ -249,7 +249,7 @@ hl.config({
         follow_focus            = true,
         follow_min_visible      = 0.4,
         wrap_focus              = true,
-        wrap_swapcol            = true,
+        wrap_swapcol            = false, -- 首尾列交换时不循环回另一侧
     },
 })
 
@@ -304,6 +304,20 @@ hl.device({
     sensitivity = -0.5,
 })
 
+-- 焦点/窗口移动到屏幕边缘时，不自动跳到相邻显示器
+hl.config({
+    binds = {
+        window_direction_monitor_fallback = false,
+    },
+})
+
+-- 切换窗口时不让鼠标指针跳到目标窗口中心（保留鼠标当前位置/隐藏状态）
+hl.config({
+    cursor = {
+        no_warps = true,
+    },
+})
+
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -330,8 +344,16 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + CONTROL + right", hl.dsp.layout("colresize +conf"))    -- 增大当前列宽
 hl.bind(mainMod .. " + CONTROL + left",  hl.dsp.layout("colresize -conf"))    -- 减小当前列宽
 --hl.bind(mainMod .. " + F",            hl.dsp.layout("fit_into_view"))        -- 将当前列滚入视野
-hl.bind(mainMod .. " + SHIFT + right",    hl.dsp.layout("swapcol r"))            -- 当前列向右交换
-hl.bind(mainMod .. " + SHIFT + left",    hl.dsp.layout("swapcol l"))            -- 当前列向左交换
+-- 当前列左右交换，并把列宽（窗口大小）重置为滚动布局的默认列宽
+local DEFAULT_COLUMN_WIDTH = 0.5 -- 与 scrolling.column_width 保持一致
+local function swapColumnAndResetWidth(dir)
+    return function()
+        hl.dispatch(hl.dsp.layout("swapcol " .. dir))
+        hl.dispatch(hl.dsp.layout("colresize " .. DEFAULT_COLUMN_WIDTH))
+    end
+end
+hl.bind(mainMod .. " + SHIFT + right",    swapColumnAndResetWidth("r"))            -- 当前列向右交换并重置大小
+hl.bind(mainMod .. " + SHIFT + left",     swapColumnAndResetWidth("l"))            -- 当前列向左交换并重置大小
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
