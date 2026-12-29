@@ -32,9 +32,9 @@ hl.monitor({
 
 hl.monitor({
     output = "HDMI-A-1",
-    mode = "preferred",
+    mode = "1920x1080@60",
     position = "0x0",
-    scale = "auto",
+    scale = "1.0",
 })
 
 hl.workspace_rule({ workspace = "1", monitor="HDMI-A-1" })
@@ -470,5 +470,15 @@ hl.window_rule({
     },
     float  = true,
     center = true,
+})
+
+-- 令xarchiver的解压文件窗口自动悬浮
+hl.window_rule({
+    name = "xarchiver-flow",
+    match = {
+        class = "xarchiver",
+        title = "解压文件",
+    },
+    float = true,
 })
 
