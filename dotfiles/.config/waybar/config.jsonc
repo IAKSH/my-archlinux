@@ -4,23 +4,25 @@
     ],
     "layer": "top",
     "position": "top",
-    "height": 25,
-    "fixed-center": true,
+    "height": 30,
+    "margin": "2px 3px 0px 3px",
+    "fixed-center": false,
     "reload_style_on_change": true,
     "spacing": 4,
     "modules-left": [
         "hyprland/workspaces",
         "mpris",
-        "custom/media"
-    ],
-    "modules-center": [
+        "custom/media",
         "hyprland/window"
     ],
+    "modules-center": [],
     "modules-right": [
+        "group/hardware",
+        "power-profiles-daemon",
         "group/network",
-        "group/status",
         "group/audio",
+        "custom/notifications",
         "group/apps",
-        "clock"
+        "custom/clock"
     ],
 }

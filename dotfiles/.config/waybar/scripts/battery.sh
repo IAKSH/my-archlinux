@@ -6,20 +6,22 @@ dir=$(echo /sys/class/power_supply/BAT* 2>/dev/null | tr ' ' '\n' | sed -n '1p')
 cap=$(cat "$dir/capacity" 2>/dev/null || echo 0)
 status=$(cat "$dir/status" 2>/dev/null || echo Unknown)
 
-icons=(󰂎 󰁺 󰁻 󰁼 󰁽 󰁾 󰁿 󰂀 󰂂 󰁹)
-idx=$(( cap / 10 ))
-[ "$idx" -gt 9 ] && idx=9
+[ "$cap" -lt 0 ] && cap=0
+[ "$cap" -gt 100 ] && cap=100
 
 if [ "$status" = "Charging" ] || [ "$status" = "Full" ]; then
-    icon="󰂄"
-    cls="charging"
+    base_cls="charging"
 elif [ "$cap" -le 20 ]; then
-    icon="${icons[$idx]}"
-    cls="critical"
+    base_cls="critical"
 else
-    icon="${icons[$idx]}"
-    cls="normal"
+    base_cls="normal"
 fi
 
-printf '{"text":"%s %s%%","class":"%s","tooltip":"电量 %s%% · 状态 %s"}\n' \
-    "$icon" "$cap" "$cls" "$cap" "$status"
+if [ -e "/tmp/waybar-hardware-collapsed-$(id -u)" ]; then
+    cls="[\"$base_cls\", \"collapsed\"]"
+else
+    cls="[\"$base_cls\"]"
+fi
+
+printf '{"text":"%s%%","class":%s,"tooltip":"电量 %s%% · 状态 %s"}\n' \
+    "$cap" "$cls" "$cap" "$status"
