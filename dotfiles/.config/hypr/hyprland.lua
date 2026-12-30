@@ -246,8 +246,8 @@ hl.config({
         direction               = "right",
         column_width            = 0.5,
         focus_fit_method        = 1, -- 0 = center, 1 = fit
-        follow_focus            = true,
-        follow_min_visible      = 0.4,
+        follow_focus            = 2,   -- 2 = 鼠标点击/悬停按可见比例判断；键盘切换仍强制滚动跟随
+        follow_min_visible      = 1.0, -- 仅当窗口完全可见时才允许软焦点触发滚动（避免点击半截窗口自动滚动）
         wrap_focus              = true,
         wrap_swapcol            = false, -- 首尾列交换时不循环回另一侧
     },
